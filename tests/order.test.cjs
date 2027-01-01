@@ -49,3 +49,15 @@ test("an item not in the list is reported, never guessed", () => {
   assert.equal(r.add.length, 0);
   assert.equal(r.unclear.length, 1);
 });
+
+test("Tamil, Punjabi and Marathi number words work with the shop's own item names", () => {
+  const ta = order.understand("இரண்டு கிலோ அரிசி", [{ name: "அரிசி", paise: 5000, unit: "கிலோ" }], "ta");
+  assert.equal(ta.add.length, 1);
+  assert.equal(ta.add[0][1], 2);
+  const pa = order.understand("ਦੋ ਕਿਲੋ ਸ਼ੱਕਰ", [{ name: "ਸ਼ੱਕਰ", paise: 4500, unit: "ਕਿਲੋ" }], "pa");
+  assert.equal(pa.add.length, 1);
+  assert.equal(pa.add[0][1], 2);
+  const mr = order.understand("दोन किलो तांदूळ", [{ name: "तांदूळ", paise: 5000, unit: "किलो" }], "mr");
+  assert.equal(mr.add.length, 1);
+  assert.equal(mr.add[0][1], 2);
+});

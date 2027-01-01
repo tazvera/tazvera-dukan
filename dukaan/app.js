@@ -9,7 +9,19 @@
   const T = function (k) { return window.LANGS[lang][k]; };
   const locale = function () { return lang + "-IN"; };
   let customer = String(Date.now());
+  function langList() {
+    const sel = $("lang");
+    if (sel.options.length) return;
+    const names = window.LANG_NAMES || {};
+    Object.keys(window.LANGS).forEach(function (code) {
+      const o = document.createElement("option");
+      o.value = code;
+      o.textContent = names[code] || code;
+      sel.appendChild(o);
+    });
+  }
   function words() {
+    langList();
     document.documentElement.lang = lang;
     document.title = T("title") + " · Tazvera";
     document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T(e.dataset.t); });
@@ -167,7 +179,7 @@
   }
   async function answer(text) {
     if (!goods.length) { $("reply").textContent = T("start"); return; }
-    const r = window.understand(text, goods);
+    const r = window.understand(text, goods, lang);
     if (r.final) {
       const done = await printSlip();
       $("reply").textContent = done ? T("final") : T("none");
@@ -212,7 +224,7 @@
       r.onresult = function (e) {
         const said = e.results[0][0].transcript;
         answer(said);
-        if (window.understand(said, goods).final) { hearing = false; $("mic").classList.remove("on"); }
+        if (window.understand(said, goods, lang).final) { hearing = false; $("mic").classList.remove("on"); }
       };
       try { r.start(); } catch (e) { /* already listening */ }
     };
