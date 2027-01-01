@@ -61,3 +61,15 @@ test("Tamil, Punjabi and Marathi number words work with the shop's own item name
   assert.equal(mr.add.length, 1);
   assert.equal(mr.add[0][1], 2);
 });
+
+test("price question and final words work in the other languages", () => {
+  const ta = order.understand("200 கிராம் சர்க்கரை எவ்வளவு", [{ name: "சர்க்கரை", paise: 4500, unit: "கிலோ" }], "ta");
+  assert.equal(ta.ask, true);
+  assert.equal(ta.qty[0][1], 0.2);
+  assert.equal(order.understand("ஃபைனல்", [], "ta").final, true);
+  const pa = order.understand("2 ਕਿਲੋ ਖੰਡ ਕਿੰਨਾ", [{ name: "ਖੰਡ", paise: 4500, unit: "ਕਿਲੋ" }], "pa");
+  assert.equal(pa.ask, true);
+  assert.equal(pa.qty[0][1], 2);
+  const bn = order.understand("বিল বানাও", [], "bn");
+  assert.equal(bn.final, true);
+});
