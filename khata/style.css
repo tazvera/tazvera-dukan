@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:12px;min-height:100vh;font:16px/1.5 system-ui,sans-serif;color:#10281F;background:linear-gradient(170deg,#FFF1E3,#FDF8F0 45%,#E6F6EA)}
+header{display:flex;gap:12px;align-items:center}
+header p{margin:0;color:#4B675C}
+#face{width:64px;height:64px;flex:0 0 64px}
+.eyes{animation:blink 4s infinite;transform-origin:32px 35px}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#face.talk #smile{animation:talk .25s 5}
+@keyframes talk{50%{d:path("M25 45q7 14 14 0");fill:#5A1F1F}}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;padding:12px;background:#fff;border:1px solid #CDE7D6;border-radius:18px}
+input,button,label{font:inherit;border-radius:12px;padding:12px;min-width:0}
+input{border:1px solid #CDE7D6}
+button,label{border:1px solid #CDE7D6;background:#fff;color:#0F5A43;cursor:pointer;text-align:center}
+.give{background:#F06D0D;border-color:#F06D0D;color:#fff;font-weight:700}
+.take{background:#0F8A5F;border-color:#0F8A5F;color:#fff;font-weight:700}
+#total{font-weight:700;margin:0 4px 8px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#fff;border:1px solid #F3DCC4;border-radius:14px;overflow-wrap:anywhere}
+.due{color:#B45309}.ok{color:#0F8A5F}
+footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+footer button,footer label{flex:1 1 140px}
+footer p{flex:1 0 100%;font-size:14px;color:#4B675C}

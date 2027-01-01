@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFF1E3">
+<title>उधार खाता · Tazvera</title>
+<link rel="manifest" href="/khata/manifest.webmanifest">
+<link rel="stylesheet" href="/khata/style.css"></head>
+<body>
+<header>
+<svg id="face" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0F5A43"/><circle cx="32" cy="34" r="22" fill="#F2C29B"/><path d="M10 30Q10 8 32 9t22 21Q45 30 37 18Q28 30 10 30Z" fill="#2A1B14"/><g class="eyes" fill="#1C1008"><circle cx="24" cy="35" r="3"/><circle cx="40" cy="35" r="3"/></g><path id="smile" d="M23 45q9 8 18 0" fill="none" stroke="#8A3B2A" stroke-width="3" stroke-linecap="round"/></svg>
+<div><strong>उधार खाता</strong><p id="say" role="status">नमस्ते! नाम और रकम लिखिए।</p></div>
+</header>
+<form id="f">
+<input id="name" list="names" maxlength="40" placeholder="नाम" autocomplete="off" required><datalist id="names"></datalist>
+<input id="amount" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" placeholder="रकम ₹" required>
+<button name="kind" value="udhar" class="give">उधार लिखें</button>
+<button name="kind" value="jama" class="take">जमा लिखें</button>
+</form>
+<main><p id="total"></p><ul id="list"></ul></main>
+<footer>
+<button id="undo" type="button">आखिरी हटाएँ</button>
+<button id="save" type="button">बैकअप निकालें</button>
+<label>बैकअप वापस लाएँ<input id="load" type="file" accept=".json,application/json" hidden></label>
+<p>खाता सिर्फ़ इसी फ़ोन में रहता है। ब्राउज़र का डेटा मिटाने पर मिट जाएगा, इसलिए बैकअप निकालते रहिए।</p>
+</footer>
+<script src="/khata/app.js"></script>
+</body></html>
