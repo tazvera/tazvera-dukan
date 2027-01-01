@@ -127,9 +127,9 @@
     $("total").textContent = T("total") + ": " + rupees(total);
   }
   $("find").addEventListener("input", show);
-  $("print").addEventListener("click", async function () {
+  async function printSlip() {
     await refresh();
-    if (!cart.size) return;
+    if (!cart.size) return false;
     $("when").textContent = new Date().toLocaleString(locale());
     window.print();
     const slip = [];
@@ -139,7 +139,9 @@
     });
     /* the same order printed twice is one sale */
     window.dayBook.note(slip, customer);
-  });
+    return true;
+  }
+  $("print").addEventListener("click", function () { printSlip(); });
   $("next").addEventListener("click", function () { cart = new Map(); $("find").value = ""; show(); draw(); });
   window.addEventListener("focus", refresh);
   setInterval(refresh, 5000);
@@ -149,16 +151,42 @@
     words();
     refresh();
   });
-  function answer(text) {
+  /* the counter reads its reply aloud, so the customer hears the rate and the total */
+  function say(text) {
+    try {
+      if (!window.speechSynthesis || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = locale();
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* no voice on this machine: the screen still shows the words */ }
+  }
+  function priceLine(g, q) {
+    const sum = Math.round(g.paise * q);
+    return g.name + " " + (q * 1000 / 1000) + " " + g.unit + " = " + rupees(sum);
+  }
+  async function answer(text) {
     if (!goods.length) { $("reply").textContent = T("start"); return; }
     const r = window.understand(text, goods);
+    if (r.final) {
+      const done = await printSlip();
+      $("reply").textContent = done ? T("final") : T("none");
+      say($("reply").textContent);
+      return;
+    }
     if (r.ask) {
-      $("reply").textContent = r.items.length ? r.items.map(function (g) { return g.name + ": " + rupees(g.paise) + " / " + g.unit; }).join("  ·  ") : T("none");
+      /* "200 ग्राम साखर किती" -> the price of that much, not the rate of a whole kilo */
+      const line = r.qty && r.qty.length
+        ? r.qty.map(function (x) { return priceLine(x[0], x[1]); }).join("  ·  ")
+        : (r.items.length ? r.items.map(function (g) { return g.name + ": " + rupees(g.paise) + " / " + g.unit; }).join("  ·  ") : T("none"));
+      $("reply").textContent = line;
+      say(line);
       return;
     }
     r.add.forEach(function (x) { cart.set(x[0].name, (cart.get(x[0].name) || 0) + Math.round(x[1] * 1000)); });
     draw();
     $("reply").textContent = (r.add.length ? T("added") + " " : "") + (r.unclear.length ? T("unclear") + " " + r.unclear.join(", ") : "");
+    say(r.add.length ? $("reply").textContent + " " + $("total").textContent : $("reply").textContent);
   }
   $("ask").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -166,14 +194,29 @@
   });
   const Hear = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Hear) $("mic").hidden = true;
+  let hearing = false;
   $("mic").addEventListener("click", function () {
-    const r = new Hear();
-    r.lang = locale();
-    r.onstart = function () { $("mic").classList.add("on"); };
-    r.onend = function () { $("mic").classList.remove("on"); };
-    r.onerror = function () { $("reply").textContent = T("nomic"); };
-    r.onresult = function (e) { answer(e.results[0][0].transcript); };
-    r.start();
+    hearing = !hearing;
+    if (!hearing) { $("mic").classList.remove("on"); return; }
+    const listen = function () {
+      const r = new Hear();
+      r.lang = locale();
+      r.continuous = false;
+      r.interimResults = false;
+      r.onstart = function () { $("mic").classList.add("on"); };
+      r.onend = function () { $("mic").classList.remove("on"); if (hearing) setTimeout(listen, 250); };
+      r.onerror = function (e) {
+        if (e && e.error === "not-allowed") { hearing = false; $("mic").classList.remove("on"); }
+        $("reply").textContent = T("nomic");
+      };
+      r.onresult = function (e) {
+        const said = e.results[0][0].transcript;
+        answer(said);
+        if (window.understand(said, goods).final) { hearing = false; $("mic").classList.remove("on"); }
+      };
+      try { r.start(); } catch (e) { /* already listening */ }
+    };
+    listen();
   });
   $("lang").value = lang;
   $("lang").addEventListener("change", function () {
